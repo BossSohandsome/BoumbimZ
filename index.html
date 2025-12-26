@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎁 Stephanie Merry Christmas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0a1929 0%, #1a3a52 50%, #2d5f7a 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .gift-container {
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-container:hover {
+            transform: scale(1.05);
+        }
+
+        .gift-box {
+            width: min(300px, 80vw);
+            height: min(300px, 80vw);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .gift-box.opening {
+            transform: scale(0.8);
+        }
+
+        .gift-box.opened {
+            transform: scale(0.5) translateY(100px);
+            opacity: 0;
+        }
+
+        .box-bottom, .box-top {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #c41e3a 0%, #8b0000 100%);
+            border-radius: 20px;
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.4),
+                inset 0 2px 20px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .box-top {
+            z-index: 2;
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .box-top.open {
+            transform: rotateX(-120deg) translateY(-20px);
+        }
+
+        .ribbon-v, .ribbon-h {
+            position: absolute;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            z-index: 3;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 2px 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .ribbon-v {
+            width: 20%;
+            height: 100%;
+            left: 40%;
+            top: 0;
+        }
+
+        .ribbon-h {
+            width: 100%;
+            height: 20%;
+            left: 0;
+            top: 40%;
+        }
+
+        .bow {
+            position: absolute;
+            top: -15%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.4));
+        }
+
+        .bow::before, .bow::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 50% 50% 0 50%;
+            box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .bow::before {
+            transform: rotate(-45deg);
+            left: -40px;
+        }
+
+        .bow::after {
+            transform: rotate(45deg);
+            right: -40px;
+        }
+
+        .bow-center {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 2px 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .explosion-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+            display: none;
+        }
+
+        .explosion-container.active {
+            display: block;
+        }
+
+        .name-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 30;
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-align: center;
+        }
+
+        .name-container.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Raleway:wght@600&family=Cinzel:wght@600&display=swap');
+
+        .name-text {
+            font-size: min(56px, 12vw);
+            font-weight: 700;
+            font-family: 'Cinzel', 'Playfair Display', serif;
+            background: linear-gradient(45deg, 
+                #FFD700 0%, 
+                #FFA500 25%, 
+                #FF69B4 50%, 
+                #FF1493 75%, 
+                #FFD700 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease infinite;
+            text-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.5),
+                0 0 40px rgba(255, 105, 180, 0.3);
+            filter: drop-shadow(0 8px 25px rgba(0, 0, 0, 0.5));
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: min(24px, 5vw);
+            font-family: 'Raleway', sans-serif;
+            color: #FFD700;
+            margin-top: 12px;
+            text-shadow: 
+                0 0 10px rgba(255, 215, 0, 0.8),
+                0 0 20px rgba(255, 215, 0, 0.4);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .character-selector {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 8px 15px;
+            border-radius: 30px;
+            display: flex;
+            gap: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 90vw;
+        }
+
+        .character-btn {
+            font-size: min(22px, 5vw);
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 50%;
+            width: min(38px, 9vw);
+            height: min(38px, 9vw);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .character-btn:hover {
+            transform: scale(1.15) rotate(5deg);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .character-btn.active {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.5);
+            transform: scale(1.1);
+        }
+
+        .floating-character {
+            position: absolute;
+            font-size: min(80px, 15vw);
+            pointer-events: none;
+            z-index: 5;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.4));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            75% { transform: translateY(-10px) rotate(-5deg); }
+        }
+
+        .instructions {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: min(18px, 4vw);
+            text-align: center;
+            z-index: 15;
+            animation: pulse 2s ease-in-out infinite;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            display: none;
+        }
+
+        .instructions.show {
+            display: block;
+        }
+
+        .music-player {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 12px;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .music-player:hover {
+            transform: scale(1.1);
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 6px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .music-player.playing {
+            animation: musicPulse 1s ease-in-out infinite;
+        }
+
+        .music-icon {
+            font-size: 28px;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.7; transform: translateX(-50%) scale(1.05); }
+        }
+
+        @media (max-width: 768px) {
+            .character-selector {
+                bottom: 5px;
+                padding: 6px 12px;
+                gap: 6px;
+            }
+            
+            .character-btn {
+                font-size: min(20px, 4.5vw);
+                width: min(35px, 8vw);
+                height: min(35px, 8vw);
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="snow"></canvas>
+    <canvas id="stars"></canvas>
+
+    <div class="instructions show">
+        🎁 กดที่กล่องของขวัญเพื่อเปิด! 🎁
+    </div>
+
+    <div class="gift-container" id="giftContainer">
+        <div class="gift-box" id="giftBox">
+            <div class="box-bottom"></div>
+            <div class="box-top" id="boxTop">
+                <div class="ribbon-v"></div>
+                <div class="ribbon-h"></div>
+                <div class="bow">
+                    <div class="bow-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="explosion-container" id="explosionContainer"></div>
+
+    <div class="name-container" id="nameContainer">
+        <div class="name-text">Stephanie</div>
+        <div class="subtitle">✨ Merry Christmas ✨</div>
+    </div>
+
+    <div class="character-selector">
+        <button class="character-btn active" data-char="❄️">❄️</button>
+        <button class="character-btn" data-char="🌌">🌌</button>
+        <button class="character-btn" data-char="🎅">🎅</button>
+        <button class="character-btn" data-char="🐱">🐱</button>
+        <button class="character-btn" data-char="🦌">🦌</button>
+        <button class="character-btn" data-char="🐧">🐧</button>
+        <button class="character-btn" data-char="🐑">🐑</button>
+        <button class="character-btn" data-char="🐹">🐹</button>
+        <button class="character-btn" data-char="🦫">🦫</button>
+        <button class="character-btn" data-char="🎄">🎄</button>
+    </div>
+
+    <div class="music-player" id="musicPlayer">
+        <div class="music-icon">🎵</div>
+    </div>
+
+    <iframe id="youtubePlayer" style="display:none;" allow="autoplay"></iframe>
+
+    <script>
+        const snowCanvas = document.getElementById('snow');
+        const starsCanvas = document.getElementById('stars');
+        const snowCtx = snowCanvas.getContext('2d');
+        const starsCtx = starsCanvas.getContext('2d');
+        const giftContainer = document.getElementById('giftContainer');
+        const giftBox = document.getElementById('giftBox');
+        const boxTop = document.getElementById('boxTop');
+        const explosionContainer = document.getElementById('explosionContainer');
+        const nameContainer = document.getElementById('nameContainer');
+        const instructions = document.querySelector('.instructions');
+        const musicPlayer = document.getElementById('musicPlayer');
+
+        // YouTube API Setup
+        let player;
+        let isPlayerReady = false;
+        let audioPlaying = false;
+
+        // โหลด YouTube IFrame API
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // สร้าง YouTube Player
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtubePlayer', {
+                height: '0',
+                width: '0',
+                videoId: 'aAkMkVFwAoo', // All I Want for Christmas Is You - Mariah Carey
+                playerVars: {
+                    autoplay: 0,
+                    controls: 0,
+                    loop: 1,
+                    playlist: 'aAkMkVFwAoo',
+                    enablejsapi: 1,
+                    origin: window.location.origin
+                },
+                events: {
+                    onReady: onPlayerReady,
+                    onStateChange: onPlayerStateChange,
+                    onError: onPlayerError
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            isPlayerReady = true;
+            console.log('YouTube Player พร้อมใช้งาน!');
+        }
+
+        function onPlayerError(event) {
+            console.error('YouTube Player Error:', event.data);
+            alert('ไม่สามารถโหลดเพลงได้ อาจเป็นเพราะ:\n- วิดีโอถูกจำกัดการฝัง\n- ปัญหาการเชื่อมต่ออินเทอร์เน็ต\n- การตั้งค่าความเป็นส่วนตัว');
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+                audioPlaying = true;
+                musicPlayer.classList.add('playing');
+            } else {
+                audioPlaying = false;
+                musicPlayer.classList.remove('playing');
+            }
+        }
+
+        // ควบคุมเพลง
+        function toggleMusic() {
+            if (!isPlayerReady) {
+                alert('กรุณารอสักครู่ เพลงกำลังโหลด...');
+                return;
+            }
+            
+            try {
+                if (audioPlaying) {
+                    player.pauseVideo();
+                } else {
+                    player.playVideo();
+                }
+            } catch (error) {
+                console.error('Error toggling music:', error);
+                alert('ไม่สามารถเล่นเพลงได้ กรุณาลองใหม่อีกครั้ง');
+            }
+        }
+
+        musicPlayer.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMusic();
+        });
+
+        let dpr = window.devicePixelRatio || 1;
+        
+        function resizeCanvas() {
+            dpr = window.devicePixelRatio || 1;
+            snowCanvas.width = window.innerWidth * dpr;
+            snowCanvas.height = window.innerHeight * dpr;
+            starsCanvas.width = window.innerWidth * dpr;
+            starsCanvas.height = window.innerHeight * dpr;
+            
+            snowCanvas.style.width = window.innerWidth + 'px';
+            snowCanvas.style.height = window.innerHeight + 'px';
+            starsCanvas.style.width = window.innerWidth + 'px';
+            starsCanvas.style.height = window.innerHeight + 'px';
+            
+            snowCtx.scale(dpr, dpr);
+            starsCtx.scale(dpr, dpr);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // ระบบดาว
+        class Star {
+            constructor() {
+                this.x = Math.random() * window.innerWidth;
+                this.y = Math.random() * window.innerHeight;
+                this.size = Math.random() * 2 + 1;
+                this.speed = Math.random() * 0.5 + 0.1;
+                this.opacity = Math.random();
+                this.opacitySpeed = (Math.random() - 0.5) * 0.02;
+            }
+
+            update() {
+                this.opacity += this.opacitySpeed;
+                if (this.opacity <= 0 || this.opacity >= 1) {
+                    this.opacitySpeed *= -1;
+                }
+            }
+
+            draw() {
+                starsCtx.save();
+                starsCtx.globalAlpha = this.opacity;
+                starsCtx.fillStyle = '#FFD700';
+                starsCtx.shadowBlur = 10;
+                starsCtx.shadowColor = '#FFD700';
+                starsCtx.beginPath();
+                starsCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                starsCtx.fill();
+                starsCtx.restore();
+            }
+        }
+
+        const stars = [];
+        for (let i = 0; i < 100; i++) {
+            stars.push(new Star());
+        }
+
+        function animateStars() {
+            starsCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // ระบบหิมะ
+        let selectedCharacters = new Set(['❄️']);
+        
+        class Snowflake {
+            constructor() {
+                this.character = this.getRandomCharacter();
+                this.reset();
+            }
+
+            getRandomCharacter() {
+                const chars = Array.from(selectedCharacters);
+                return chars[Math.floor(Math.random() * chars.length)];
+            }
+
+            reset() {
+                this.character = this.getRandomCharacter();
+                this.x = Math.random() * window.innerWidth;
+                this.y = -20;
+                this.size = Math.random() * 15 + 10;
+                this.speed = Math.random() * 1.5 + 0.5;
+                this.drift = Math.random() * 2 - 1;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 4;
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += this.drift;
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > window.innerHeight + 20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                snowCtx.save();
+                snowCtx.translate(this.x, this.y);
+                snowCtx.rotate(this.rotation * Math.PI / 180);
+                snowCtx.font = `${this.size}px Arial`;
+                snowCtx.textAlign = 'center';
+                snowCtx.textBaseline = 'middle';
+                snowCtx.shadowBlur = 10;
+                snowCtx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+                snowCtx.fillText(this.character, 0, 0);
+                snowCtx.restore();
+    
